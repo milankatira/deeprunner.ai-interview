@@ -8,14 +8,41 @@ import jwt from 'jsonwebtoken';
 import logger from '../../utils/logger';
 
 // Mock external dependencies
-jest.mock('../../models/User'); // This mocks the User model itself
 jest.mock('../../models/RFP'); // Mock the RFP model
 jest.mock('../../models/Response'); // Mock the Response model
 jest.mock('jsonwebtoken');
 jest.mock('../../utils/logger');
 
 // Use the global mock for mongoose (though its effectiveness is questionable here)
-jest.mock('mongoose');
+jest.mock('mongoose', () => ({
+  Schema: jest.fn().mockImplementation(() => ({
+    methods: {},
+    pre: jest.fn(),
+  })),
+  model: jest.fn((name, schema) => {
+    // This is the mock for the User model
+    const MockUser = {
+      findOne: jest.fn(),
+      create: jest.fn(),
+      findById: jest.fn(),
+      // Add other methods that your User model might have
+      // Ensure comparePassword is on the prototype or directly on the instance
+      comparePassword: jest.fn(),
+      // Mock the schema methods if they are accessed directly
+      schema: {
+        methods: {
+          comparePassword: jest.fn(),
+        },
+      },
+    };
+    // If the schema has methods, ensure they are accessible on the mock
+    if (schema && schema.methods) {
+      Object.assign(MockUser.schema.methods, schema.methods);
+    }
+    return MockUser;
+  }),
+  connect: jest.fn().mockResolvedValue(null),
+}));
 
 describe('Auth API', () => {
   beforeAll(async () => {

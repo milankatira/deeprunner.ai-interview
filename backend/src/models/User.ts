@@ -26,6 +26,10 @@ const UserSchema: Schema = new Schema({
   },
 });
 
+UserSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
+  return bcrypt.compare(candidatePassword, this.password);
+};
+
 UserSchema.pre<IUser>('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
@@ -34,9 +38,5 @@ UserSchema.pre<IUser>('save', async function (next) {
   this.password = await bcrypt.hash(this.password as string, salt);
   next();
 });
-
-UserSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
-  return bcrypt.compare(candidatePassword, this.password);
-};
 
 export default mongoose.model<IUser>('User', UserSchema);
