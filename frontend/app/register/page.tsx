@@ -29,7 +29,7 @@ export default function RegisterPage() {
     defaultValues: {
       email: '',
       password: '',
-      role: "Buyer", // Default role
+      role: "Buyer",
     },
   });
 
@@ -96,7 +96,7 @@ export default function RegisterPage() {
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
                       <option value="Buyer">Buyer</option>
-                      <option value="Seller">Seller</option>
+                      <option value="Supplier">Supplier</option>
                     </select>
                   </FormControl>
                   <FormMessage />
