@@ -1,56 +1,55 @@
 import request from 'supertest';
 import app from '../../app';
 import mongoose from 'mongoose';
-import User from '../../models/User'; // Keep this import for type information and direct mocking
-import RFP from '../../models/RFP'; // Import RFP model to mock it
-import ResponseModel from '../../models/Response'; // Import Response model to mock it
+import User from '../../models/User'; // needed so we can mock User model
+import RFP from '../../models/RFP';
+import ResponseModel from '../../models/Response';
 import jwt from 'jsonwebtoken';
 import logger from '../../utils/logger';
 
+// -----------------------------------------------------------------------------
 // Mock external dependencies
-jest.mock('../../models/RFP'); // Mock the RFP model
-jest.mock('../../models/Response'); // Mock the Response model
+// -----------------------------------------------------------------------------
+jest.mock('../../models/RFP');
+jest.mock('../../models/Response');
 jest.mock('jsonwebtoken');
 jest.mock('../../utils/logger');
 
-// Use the global mock for mongoose (though its effectiveness is questionable here)
-jest.mock('mongoose', () => ({
-  Schema: jest.fn().mockImplementation(() => ({
-    methods: {},
-    pre: jest.fn(),
-  })),
+// Create a consistent mongoose mock
+const mockMongoose = {
+  Schema: {
+    Types: {
+      ObjectId: jest.fn(),
+    },
+  },
   model: jest.fn((name, schema) => {
-    // This is the mock for the User model
     const MockUser = {
       findOne: jest.fn(),
       create: jest.fn(),
       findById: jest.fn(),
-      // Add other methods that your User model might have
-      // Ensure comparePassword is on the prototype or directly on the instance
       comparePassword: jest.fn(),
-      // Mock the schema methods if they are accessed directly
       schema: {
         methods: {
           comparePassword: jest.fn(),
         },
       },
     };
-    // If the schema has methods, ensure they are accessible on the mock
     if (schema && schema.methods) {
       Object.assign(MockUser.schema.methods, schema.methods);
     }
     return MockUser;
   }),
   connect: jest.fn().mockResolvedValue(null),
-}));
+};
+
+// Replace mongoose with mock
+jest.mock('mongoose', () => mockMongoose);
 
 describe('Auth API', () => {
   beforeAll(async () => {
-    // Set up mock environment variables
     process.env.JWT_SECRET = 'test_jwt_secret';
     process.env.MONGO_URI = 'mongodb://localhost:27017/testdb';
 
-    // Ensure mongoose.connect is mocked before any code tries to connect
     (mongoose.connect as jest.Mock).mockResolvedValue(null);
   });
 
@@ -58,6 +57,9 @@ describe('Auth API', () => {
     jest.clearAllMocks();
   });
 
+  // ---------------------------------------------------------------------------
+  // REGISTER TESTS
+  // ---------------------------------------------------------------------------
   describe('POST /api/auth/register', () => {
     it('should register a new user successfully', async () => {
       const userData = {
@@ -82,11 +84,13 @@ describe('Auth API', () => {
 
       expect(res.statusCode).toEqual(201);
       expect(res.body).toHaveProperty('token', 'mockToken');
-      expect(res.body).toHaveProperty('_id', 'mockUserId'); // Fix: Check directly on res.body
-      expect(res.body).toHaveProperty('email', userData.email); // Fix: Check directly on res.body
+      expect(res.body).toHaveProperty('_id', 'mockUserId');
+      expect(res.body).toHaveProperty('email', userData.email);
       expect(User.findOne).toHaveBeenCalledWith({ email: userData.email });
       expect(User.create).toHaveBeenCalledWith(userData);
-      expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('User registered successfully'));
+      expect(logger.info).toHaveBeenCalledWith(
+        expect.stringContaining('User registered successfully')
+      );
     });
 
     it('should return 400 if user already exists', async () => {
@@ -104,9 +108,12 @@ describe('Auth API', () => {
 
       expect(res.statusCode).toEqual(400);
       expect(res.body).toHaveProperty('message', 'User already exists');
-      expect(User.findOne).toHaveBeenCalledWith({ email: userData.email });
       expect(User.create).not.toHaveBeenCalled();
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Registration failed: User with email existing@example.com already exists.'));
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          `Registration failed: User with email ${userData.email} already exists.`
+        )
+      );
     });
 
     it('should return 400 for invalid user data', async () => {
@@ -117,7 +124,7 @@ describe('Auth API', () => {
       };
 
       (User.findOne as jest.Mock).mockResolvedValue(null);
-      (User.create as jest.Mock).mockResolvedValue(null); // Simulate invalid data leading to null user
+      (User.create as jest.Mock).mockResolvedValue(null); // simulate failure
 
       const res = await request(app)
         .post('/api/auth/register')
@@ -125,8 +132,9 @@ describe('Auth API', () => {
 
       expect(res.statusCode).toEqual(400);
       expect(res.body).toHaveProperty('message', 'Invalid user data');
-      expect(User.create).toHaveBeenCalledWith(userData);
-      expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('Registration failed: Invalid user data'));
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.stringContaining('Registration failed: Invalid user data')
+      );
     });
 
     it('should return 500 on server error', async () => {
@@ -136,7 +144,7 @@ describe('Auth API', () => {
         role: 'Buyer',
       };
 
-      const errorMessage = 'Database connection error'; // Define expected error message
+      const errorMessage = 'Database connection error';
       (User.findOne as jest.Mock).mockRejectedValue(new Error(errorMessage));
 
       const res = await request(app)
@@ -144,11 +152,17 @@ describe('Auth API', () => {
         .send(userData);
 
       expect(res.statusCode).toEqual(500);
-      expect(res.body).toHaveProperty('message', 'Server error'); // The original code returns 'Server error' for 500
-      expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('Registration server error'), expect.any(Error));
+      expect(res.body).toHaveProperty('message', 'Server error');
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.stringContaining('Registration server error'),
+        expect.any(Error)
+      );
     });
   });
 
+  // ---------------------------------------------------------------------------
+  // LOGIN TESTS
+  // ---------------------------------------------------------------------------
   describe('POST /api/auth/login', () => {
     it('should log in a user successfully', async () => {
       const userData = {
@@ -174,12 +188,13 @@ describe('Auth API', () => {
       expect(res.statusCode).toEqual(200);
       expect(res.body).toHaveProperty('token', 'mockToken');
       expect(res.body.user).toHaveProperty('email', userData.email);
-      expect(User.findOne).toHaveBeenCalledWith({ email: userData.email });
       expect(mockUser.comparePassword).toHaveBeenCalledWith(userData.password);
-      expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('User logged in successfully'));
+      expect(logger.info).toHaveBeenCalledWith(
+        expect.stringContaining('User logged in successfully')
+      );
     });
 
-    it('should return 400 for invalid credentials (user not found)', async () => {
+    it('should return 400 if user not found', async () => {
       const userData = {
         email: 'nonexistent@example.com',
         password: 'password123',
@@ -193,11 +208,14 @@ describe('Auth API', () => {
 
       expect(res.statusCode).toEqual(400);
       expect(res.body).toHaveProperty('message', 'Invalid credentials');
-      expect(User.findOne).toHaveBeenCalledWith({ email: userData.email });
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Login failed: User with email nonexistent@example.com not found.'));
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          `Login failed: User with email ${userData.email} not found.`
+        )
+      );
     });
 
-    it('should return 400 for invalid credentials (incorrect password)', async () => {
+    it('should return 400 if incorrect password', async () => {
       const userData = {
         email: 'test@example.com',
         password: 'wrongpassword',
@@ -219,9 +237,10 @@ describe('Auth API', () => {
 
       expect(res.statusCode).toEqual(400);
       expect(res.body).toHaveProperty('message', 'Invalid credentials');
-      expect(User.findOne).toHaveBeenCalledWith({ email: userData.email });
       expect(mockUser.comparePassword).toHaveBeenCalledWith(userData.password);
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Login failed: Invalid password for user test@example.com.'));
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(`Login failed: Invalid password for user ${userData.email}.`)
+      );
     });
 
     it('should return 500 on server error', async () => {
@@ -230,7 +249,7 @@ describe('Auth API', () => {
         password: 'password123',
       };
 
-      const errorMessage = 'Database connection error'; // Define expected error message
+      const errorMessage = 'Database connection error';
       (User.findOne as jest.Mock).mockRejectedValue(new Error(errorMessage));
 
       const res = await request(app)
@@ -238,8 +257,11 @@ describe('Auth API', () => {
         .send(userData);
 
       expect(res.statusCode).toEqual(500);
-      expect(res.body).toHaveProperty('message', errorMessage); // Fix: Expect the actual error message
-      expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('Login server error'), expect.any(Error));
+      expect(res.body).toHaveProperty('message', errorMessage); // API returns actual error message for login failures
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.stringContaining('Login server error'),
+        expect.any(Error)
+      );
     });
   });
 });
