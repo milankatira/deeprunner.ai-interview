@@ -28,7 +28,6 @@ interface RFP {
         _id: string;
         uploadedAt: string;
     }>;
-    responses: Array<any>; // You might want to define a more specific interface for responses
     createdAt: string;
     updatedAt: string;
     __v: number;
