@@ -80,8 +80,8 @@ const RFPDetailsPage = ({ params }: RFPDetailsPageProps) => {
         "Published",
         "Response Submitted",
         "Under Review",
-        "Awarded",
-        "Closed",
+        "Approved",
+        "Rejected",
     ];
 
     useEffect(() => {
@@ -195,9 +195,9 @@ const RFPDetailsPage = ({ params }: RFPDetailsPageProps) => {
             <DashboardLayout>
                 <div className="container mx-auto px-4 py-8">
                     <div className="space-y-8">
-                        <div className="flex justify-between items-center">
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
                             <Button onClick={() => router.back()} className="mb-4">
-                            <ArrowLeft />   Back
+                                <ArrowLeft />   Back
                             </Button>
                             <div>
                                 <h1 className="text-3xl font-bold mb-2">{rfp.title}</h1>

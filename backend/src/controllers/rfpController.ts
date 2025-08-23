@@ -113,7 +113,7 @@ export const getRFPById = async (req: Request, res: Response) => {
         }
 
         res.json({
-            id: rfp._id,
+            _id: rfp._id,
             title: rfp.title,
             description: rfp.description,
             documentUrl: rfp.documentUrl,

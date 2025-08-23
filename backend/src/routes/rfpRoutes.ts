@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { createRFP, getRFPById, getRFPs, searchRFPs, updateRFP, updateRFPStatus } from '../controllers/rfpController';
 import { protect, authorize } from '../middleware/authMiddleware';
+import { validate } from '../middleware/validationMiddleware';
+import { createRfpSchema, updateRfpSchema, updateRfpStatusSchema, searchRfpsSchema } from '../validation/rfpValidation';
 
 const router = Router();
 
@@ -55,7 +57,7 @@ const router = Router();
  *       500:
  *         description: Server error
  */
-router.route('/').post(protect, authorize('buyer'), createRFP).get(protect, getRFPs);
+router.route('/').post(protect, authorize('buyer'), validate(createRfpSchema), createRFP).get(protect, getRFPs);
 
 /**
  * @swagger
@@ -78,7 +80,7 @@ router.route('/').post(protect, authorize('buyer'), createRFP).get(protect, getR
  *       500:
  *         description: Server error
  */
-router.route('/search').get(protect, searchRFPs);
+router.route('/search').get(protect, validate(searchRfpsSchema), searchRFPs);
 
 
 /**
@@ -140,7 +142,7 @@ router.route('/search').get(protect, searchRFPs);
  *       500:
  *         description: Server error
  */
-router.route('/:id').get(protect, getRFPById).put(protect, authorize('buyer'), updateRFP);
+router.route('/:id').get(protect, getRFPById).put(protect, authorize('buyer'), validate(updateRfpSchema), updateRFP);
 
 
 /**
@@ -180,7 +182,7 @@ router.route('/:id').get(protect, getRFPById).put(protect, authorize('buyer'), u
  *       500:
  *         description: Server error
  */
-router.patch('/:id/status', protect, authorize('buyer'), updateRFPStatus);
+router.patch('/:id/status', protect, authorize('buyer'), validate(updateRfpStatusSchema), updateRFPStatus);
 
 
 

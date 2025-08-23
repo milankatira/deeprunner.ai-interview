@@ -46,7 +46,6 @@ export default function RegisterPage() {
       const success = await register(userData);
       if (success) {
         toast.success('Registration successful!');
-        router.push('/success');
       } else {
         toast.error('Registration failed. Please try again.');
       }

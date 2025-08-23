@@ -41,7 +41,10 @@ const router = Router();
  *       500:
  *         description: Server error
  */
-router.route('/').post(protect, authorize('supplier'), createResponse);
+import { validate } from '../middleware/validationMiddleware';
+import { createResponseSchema } from '../validation/responseValidation';
+
+router.route('/').post(protect, authorize('supplier'), validate(createResponseSchema), createResponse);
 
 /**
  * @swagger

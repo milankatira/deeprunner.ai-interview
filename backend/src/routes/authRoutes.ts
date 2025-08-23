@@ -43,7 +43,10 @@ const router = Router();
  *       500:
  *         description: Server error
  */
-router.post('/register', register);
+import { validate } from '../middleware/validationMiddleware';
+import { loginSchema, registerSchema } from '../validation/authValidation';
+
+router.post('/register', validate(registerSchema), register);
 
 /**
  * @swagger
@@ -73,7 +76,7 @@ router.post('/register', register);
  *       500:
  *         description: Server error
  */
-router.post('/login', login);
+router.post('/login', validate(loginSchema), login);
 router.get('/me', protect, getMe);
 
 export default router;
