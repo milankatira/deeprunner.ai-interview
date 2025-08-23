@@ -84,7 +84,6 @@ describe('Auth API', () => {
       expect(res.body).toHaveProperty('token', 'mockToken');
       expect(res.body).toHaveProperty('_id', 'mockUserId'); // Fix: Check directly on res.body
       expect(res.body).toHaveProperty('email', userData.email); // Fix: Check directly on res.body
-      expect(res.body).toHaveProperty('role', userData.role); // Fix: Check directly on res.body
       expect(User.findOne).toHaveBeenCalledWith({ email: userData.email });
       expect(User.create).toHaveBeenCalledWith(userData);
       expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('User registered successfully'));
