@@ -17,7 +17,7 @@ COPY . .
 RUN yarn build
 
 # Expose the port the application runs on
-EXPOSE 3000
+EXPOSE 8080
 
 # Command to run the application
 CMD ["yarn", "start"]
