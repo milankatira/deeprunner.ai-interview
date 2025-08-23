@@ -71,8 +71,8 @@ describe('authController', () => {
       expect(mockResponse.json).toHaveBeenCalledWith({
         _id: 'someId',
         email: 'test@example.com',
-        role: 'Buyer',
         token: 'mocked_jwt_token',
+        user: { id: 'someId', email: 'test@example.com', role: 'Buyer' },
       });
       expect(logger.info).toHaveBeenCalledWith('User registered successfully: test@example.com (Buyer)');
     });
