@@ -13,11 +13,7 @@ interface AuthContextType {
   register: (userData: {
     email: string
     password: string
-    firstName: string
-    lastName: string
-    role: "buyer" | "supplier"
-    company: string
-    phone?: string
+    role: "Buyer" | "Supplier"
   }) => Promise<boolean>
   logout: () => void
   loading: boolean
@@ -69,11 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = async (userData: {
     email: string
     password: string
-    firstName: string
-    lastName: string
-    role: "buyer" | "supplier"
-    company: string
-    phone?: string
+    role: "Buyer" | "Supplier"
   }): Promise<boolean> => {
     try {
       const response = await axiosInstance.post("/auth/register", userData)

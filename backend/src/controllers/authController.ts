@@ -99,7 +99,9 @@ export const register = async (req: Request, res: Response) => {
         const userExists = await User.findOne({ email });
 
         if (userExists) {
-            logger.warn(`Registration failed: User with email ${email} already exists.`);
+            logger.warn(
+                `Registration failed: User with email ${email} already exists.`
+            );
             return res.status(400).json({ message: 'User already exists' });
         }
 
@@ -110,19 +112,26 @@ export const register = async (req: Request, res: Response) => {
         });
 
         if (user) {
-            logger.info(`User registered successfully: ${user.email} (${user.role})`);
+            logger.info(
+                `User registered successfully: ${user.email} (${user.role})`
+            );
             res.status(201).json({
                 _id: user._id,
                 email: user.email,
-                role: user.role,
                 token: generateToken(user.id, user.role),
+                user: { id: user.id, email: user.email, role: user.role },
             });
         } else {
-            logger.error(`Registration failed: Invalid user data for email ${email}`);
+            logger.error(
+                `Registration failed: Invalid user data for email ${email}`
+            );
             res.status(400).json({ message: 'Invalid user data' });
         }
     } catch (error: any) {
-        logger.error(`Registration server error for email ${email}: ${error.message}`, error);
+        logger.error(
+            `Registration server error for email ${email}: ${error.message}`,
+            error
+        );
         res.status(500).json({ message: 'Server error' });
     }
 };
@@ -207,13 +216,18 @@ export const login = async (req: Request, res: Response) => {
         }
 
         const token = generateToken(user.id, user.role);
-        logger.info(`User logged in successfully: ${user.email} (${user.role})`);
+        logger.info(
+            `User logged in successfully: ${user.email} (${user.role})`
+        );
         res.status(200).json({
             token,
             user: { id: user.id, email: user.email, role: user.role },
         });
     } catch (error: any) {
-        logger.error(`Login server error for email ${email}: ${error.message}`, error);
+        logger.error(
+            `Login server error for email ${email}: ${error.message}`,
+            error
+        );
         res.status(500).json({ message: error.message });
     }
 };

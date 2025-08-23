@@ -77,7 +77,7 @@ export default function LoginPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600" disabled={form.formState.isSubmitting}>
+            <Button type="submit" className="w-full py-2 rounded-md" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? 'Logging in...' : 'Login'}
             </Button>
           </form>

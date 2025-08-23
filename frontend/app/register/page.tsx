@@ -11,11 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { User } from '@/components/auth/types';
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-  role: z.enum(["Buyer", "Seller"], { message: "Role is required." }),
+  role: z.enum(["Buyer", "Supplier"], { message: "Role is required." }),
 });
 
 type RegisterFormValues = z.infer<typeof formSchema>;
@@ -36,12 +37,10 @@ export default function RegisterPage() {
 
   const onSubmit = async (values: RegisterFormValues) => {
     try {
-      const userData = {
-        ...values,
-        firstName: "John", // Placeholder
-        lastName: "Doe",   // Placeholder
-        company: "Acme Inc.", // Placeholder
-        role: values.role === "Buyer" ? "buyer" as "buyer" : "supplier" as "supplier", // Explicitly type as "buyer" | "supplier"
+      const userData: User = {
+        email: values.email,
+        password: values.password,
+        role: values.role
       };
 
       const success = await register(userData);
@@ -104,7 +103,7 @@ export default function RegisterPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600" disabled={form.formState.isSubmitting}>
+            <Button type="submit" className="w-full  py-2 rounded-md" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? 'Registering...' : 'Register'}
             </Button>
           </form>

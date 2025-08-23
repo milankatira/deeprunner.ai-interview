@@ -1,5 +1,7 @@
+export type UserRole = 'Buyer' | 'Supplier';
+
 export interface User {
-  id: string;
-  email: string;
-  role: string;
+    password: string;
+    email: string;
+    role: UserRole;
 }
