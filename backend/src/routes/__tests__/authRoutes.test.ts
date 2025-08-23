@@ -1,11 +1,19 @@
 import request from 'supertest';
-import app from '../../app';
-import mongoose from 'mongoose';
-import User from '../../models/User'; // needed so we can mock User model
-import RFP from '../../models/RFP';
-import ResponseModel from '../../models/Response';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import logger from '../../utils/logger';
+import mongoose from 'mongoose';
+import User from '../../models/User';
+import app from '../../app';
+
+jest.mock('../../utils/elasticsearch', () => ({
+  elasticClient: {
+    index: jest.fn(),
+    search: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+  },
+}));
 
 // -----------------------------------------------------------------------------
 // Mock external dependencies
