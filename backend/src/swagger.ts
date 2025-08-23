@@ -1,5 +1,6 @@
 import swaggerJsdoc from 'swagger-jsdoc';
-
+import dotenv from 'dotenv';
+dotenv.config();
 const options = {
   definition: {
     openapi: '3.0.0',
@@ -10,7 +11,7 @@ const options = {
     },
     servers: [
       {
-        url: process.env.NODE_ENV === 'production' && process.env.API_BASE_URL
+        url: process.env.API_BASE_URL
           ? `${process.env.API_BASE_URL}/`
           : `http://localhost:${process.env.PORT || 8000}/`,
         description: process.env.NODE_ENV === 'production' ? 'Production server' : 'Development server',
