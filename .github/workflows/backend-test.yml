@@ -1,4 +1,4 @@
-name: Backend Tests
+name: CI/CD Pipeline
 
 on:
   push:
@@ -9,20 +9,22 @@ on:
       - main
 
 jobs:
-  test:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '18' # Use a Node.js version compatible with your project
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '22'
 
-    - name: Install dependencies
-      run: npm install # Or yarn install if you use yarn
+      - name: Install Backend Dependencies
+        run: npm install
+        working-directory: ./backend
 
-    - name: Run tests
-      run: npm test
+      - name: Run Backend Tests
+        run: npm test
+        working-directory: ./backend
