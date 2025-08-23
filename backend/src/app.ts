@@ -7,6 +7,8 @@ import uploadRoutes from './routes/uploadRoutes';
 // import responseRoutes from './routes/responseRoutes'; // Temporarily commented out for testing
 import path from 'path';
 import cors from 'cors';
+import rfpRoutes from './routes/rfpRoutes';
+import responseRoutes from './routes/responseRoutes';
 
 const app = express();
 
@@ -19,9 +21,9 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // Routes
 app.use('/api/auth', authRoutes);
-// app.use('/api/rfps', rfpRoutes); // Temporarily commented out for testing
+app.use('/api/rfps', rfpRoutes);
 app.use('/api/upload', uploadRoutes);
-// app.use('/api/responses', responseRoutes); // Temporarily commented out for testing
+app.use('/api/responses', responseRoutes);
 
 // Swagger UI route
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
