@@ -16,34 +16,50 @@ jest.mock('jsonwebtoken');
 jest.mock('../../utils/logger');
 
 // Create a consistent mongoose mock
-const mockMongoose = {
-  Schema: {
+
+// Mock mongoose for testing
+jest.mock('mongoose', () => {
+  const mockSchema = jest.fn(function() {
+    this.methods = {};
+    this.pre = jest.fn();
+    this.index = jest.fn();
+  });
+
+  // Explicitly cast to any to allow adding properties
+  (mockSchema as any).Types = {
+    ObjectId: jest.fn(),
+  };
+
+  const mockUserModel = {
+    findOne: jest.fn(),
+    create: jest.fn(),
+  };
+
+  return {
+    connect: jest.fn(),
+    connection: {
+      close: jest.fn(),
+      on: jest.fn(),
+      once: jest.fn(),
+    },
+    Schema: mockSchema,
+    model: jest.fn((name: string) => {
+      if (name === 'User') {
+        return mockUserModel;
+      }
+      // Return a generic mock for other models if needed
+      return {
+        findOne: jest.fn(),
+        create: jest.fn(),
+        // Add other common model methods as needed
+      };
+    }),
     Types: {
       ObjectId: jest.fn(),
     },
-  },
-  model: jest.fn((name, schema) => {
-    const MockUser = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      findById: jest.fn(),
-      comparePassword: jest.fn(),
-      schema: {
-        methods: {
-          comparePassword: jest.fn(),
-        },
-      },
-    };
-    if (schema && schema.methods) {
-      Object.assign(MockUser.schema.methods, schema.methods);
-    }
-    return MockUser;
-  }),
-  connect: jest.fn().mockResolvedValue(null),
-};
+  };
+});
 
-// Replace mongoose with mock
-jest.mock('mongoose', () => mockMongoose);
 
 describe('Auth API', () => {
   beforeAll(async () => {
